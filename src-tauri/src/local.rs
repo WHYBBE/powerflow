@@ -81,22 +81,22 @@ pub fn start_sender<R: Runtime>(
             select! {
                 _ = timer.tick() => {
                     let smc = smc_conn.read_sensor();
-                    PowerUpdatedEvent::new_with(&smc, &status_bar_item, show_charging)
-                        .emit(&app)
-                        .unwrap();
-                    PowerTickEvent {
-                        data: (&get_mac_ioreg().unwrap(), &smc).into(),
-                    }.emit(&app).unwrap();
+                    let _ = PowerUpdatedEvent::new_with(&smc, &status_bar_item, show_charging)
+                        .emit(&app);
+                    match get_mac_ioreg() {
+                        Ok(ioreg) => { let _ = PowerTickEvent { data: (&ioreg, &smc).into() }.emit(&app); }
+                        Err(e) => log::error!("ioreg error: {e}"),
+                    }
                 }
                 Some(msg) = rx.recv() => match msg {
                     SenderMessage::ImmediateSend => {
                         let smc = smc_conn.read_sensor();
-                        PowerUpdatedEvent::new_with(&smc, &status_bar_item, show_charging)
-                            .emit(&app)
-                            .unwrap();
-                        PowerTickEvent {
-                            data:  (&get_mac_ioreg().unwrap(), &smc).into()
-                        }.emit(&app).unwrap();
+                        let _ = PowerUpdatedEvent::new_with(&smc, &status_bar_item, show_charging)
+                            .emit(&app);
+                        match get_mac_ioreg() {
+                            Ok(ioreg) => { let _ = PowerTickEvent { data: (&ioreg, &smc).into() }.emit(&app); }
+                            Err(e) => log::error!("ioreg error: {e}"),
+                        }
                     },
                     SenderMessage::ChangeInterval(interval) => {
                         timer = time::interval(if interval < Duration::from_millis(500) {
@@ -108,15 +108,13 @@ pub fn start_sender<R: Runtime>(
                     },
                     SenderMessage::ChangeStatusBarItem(item) => {
                         status_bar_item = item;
-                        PowerUpdatedEvent::new_with(&smc_conn.read_sensor(), &status_bar_item, show_charging)
-                            .emit(&app)
-                            .unwrap();
+                        let _ = PowerUpdatedEvent::new_with(&smc_conn.read_sensor(), &status_bar_item, show_charging)
+                            .emit(&app);
                     },
                     SenderMessage::StatusBarShowCharging(show) => {
                         show_charging = show;
-                        PowerUpdatedEvent::new_with(&smc_conn.read_sensor(), &status_bar_item, show_charging)
-                            .emit(&app)
-                            .unwrap();
+                        let _ = PowerUpdatedEvent::new_with(&smc_conn.read_sensor(), &status_bar_item, show_charging)
+                            .emit(&app);
                     }
                 }
             }
@@ -134,7 +132,7 @@ pub fn setup_sender_with_events<R: Runtime>(app: &impl Manager<R>) {
     WindowLoadedEvent::listen(app, move |_| {
         let tx = tx.clone();
         async_runtime::spawn(async move {
-            tx.send(SenderMessage::ImmediateSend).await.unwrap();
+            let _ = tx.send(SenderMessage::ImmediateSend).await;
         });
     });
 
@@ -156,7 +154,7 @@ pub fn setup_sender_with_events<R: Runtime>(app: &impl Manager<R>) {
         } {
             let tx = tx.clone();
             async_runtime::spawn(async move {
-                tx.send(msg).await.unwrap();
+                let _ = tx.send(msg).await;
             });
         }
     });

@@ -72,24 +72,40 @@ with_repr! {
     #[repr, serde(rename_all(deserialize = "PascalCase", serialize = "camelCase"))]
     #[derive(Debug, Clone, Default, Deserialize, Serialize)]
     pub struct IORegistry {
+        #[serde(default)]
         pub adapter_details: AdapterDetails,
         pub power_telemetry_data: Option<PowerTelemetryData>,
+        #[serde(default)]
         pub absolute_capacity: i32,
+        #[serde(default)]
         pub amperage: i32,
+        #[serde(default)]
         pub voltage: i32,
         pub apple_raw_battery_voltage: Option<i32>,
+        #[serde(default)]
         pub apple_raw_current_capacity: i32,
+        #[serde(default)]
         pub apple_raw_max_capacity: i32,
+        #[serde(default)]
         pub current_capacity: i32,
+        #[serde(default)]
         pub cycle_count: i32,
+        #[serde(default)]
         pub design_capacity: i32,
+        #[serde(default)]
         pub fully_charged: bool,
+        #[serde(default)]
         pub instant_amperage: i32,
+        #[serde(default)]
         pub is_charging: bool,
+        #[serde(default)]
         pub max_capacity: i32,
+        #[serde(default)]
         pub temperature: i32,
+        #[serde(default)]
         pub time_remaining: i32,
         // TODO: check
+        #[serde(default)]
         pub update_time: i64,
     }
 }

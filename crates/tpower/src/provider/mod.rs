@@ -157,9 +157,11 @@ impl From<&IORegistry> for NormalizedResource {
                 brightness_power: 0.,
                 heatpipe_power: 0.,
                 battery_level: io.current_capacity,
-                absolute_battery_level: io.apple_raw_current_capacity as f32
-                    / io.apple_raw_max_capacity as f32
-                    * 100.,
+                absolute_battery_level: if io.apple_raw_max_capacity == 0 {
+                    0.0
+                } else {
+                    io.apple_raw_current_capacity as f32 / io.apple_raw_max_capacity as f32 * 100.
+                },
                 temperature: io.temperature as f32 / 100.,
 
                 adapter_watts: io.adapter_details.watts.unwrap_or_default() as f32,
@@ -203,9 +205,11 @@ impl From<(&IORegistry, &SMCPowerData)> for NormalizedResource {
                 brightness_power: smc.brightness,
                 heatpipe_power: smc.heatpipe,
                 battery_level: io.current_capacity,
-                absolute_battery_level: io.apple_raw_current_capacity as f32
-                    / io.apple_raw_max_capacity as f32
-                    * 100.,
+                absolute_battery_level: if io.apple_raw_max_capacity == 0 {
+                    0.0
+                } else {
+                    io.apple_raw_current_capacity as f32 / io.apple_raw_max_capacity as f32 * 100.
+                },
                 temperature: smc.temperature,
                 adapter_power: smc.delivery_rate
                     + io.ptd()
@@ -242,7 +246,10 @@ pub fn get_mac_ioreg_dict() -> anyhow::Result<CFDictionary> {
 
 pub fn get_mac_ioreg() -> anyhow::Result<IORegistry> {
     let dic = get_mac_ioreg_dict()?;
-    unsafe { mem::transmute(dict_into::<repr::IORegistry>(dic)) }
+    let repr_reg= dict_into::<repr::IORegistry>(dic)?;
+    // SAFETY: repr::IORegistry and IORegistry have identical field layouts,
+    // onlydiffering in serde attributes which don't affect memory representation.
+    Ok(unsafe{ mem::transmute(repr_reg) })
 }
 
 #[derive(Debug)]
