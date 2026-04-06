@@ -45,9 +45,9 @@ const handle = watchEffect(() => {
   }
 
   if (!power.value.isRemote) {
-    parts.screen = power.value.brightnessPower
-    parts.heatpipe = power.value.heatpipePower
-    parts.systemOther = parts.systemTotal - parts.screen - parts.heatpipe
+    parts.screen = Math.max(power.value.brightnessPower, 0)
+    parts.heatpipe = Math.max(power.value.heatpipePower, 0)
+    parts.systemOther = Math.max(parts.systemTotal - parts.screen - parts.heatpipe, 0)
     delete parts.systemTotal
   }
 
@@ -60,9 +60,9 @@ const handle = watchEffect(() => {
       return ret
     })
 
-  const sum = power.value.isCharging
+  const sum = Math.max(power.value.isCharging
     ? power.value.systemIn + power.value.efficiencyLoss
-    : power.value.systemLoad
+    : power.value.systemLoad, 0.1)
   data.value = {
     parts: Object.entries(parts)
       .map(([key, value]) =>

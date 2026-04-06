@@ -187,7 +187,12 @@ pub fn run() {
             setup_device_listener(app.app_handle().clone());
             setup_history_recorder(app.app_handle().clone());
 
-            setup_traffic_light_positioner(app.main_window().unwrap());
+            if let Some(main) = app.main_window() {
+                setup_traffic_light_positioner(main.clone());
+                let _ = main.show();
+                let _ = main.set_focus();
+            }
+            let _ = app.set_activation_policy(ActivationPolicy::Regular);
 
             Ok(())
         })
